@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="OpenCart">
+    <test name="UI (Cucumber)">
+        <classes>
+            <class name="Runner.TestRunner"/>
+        </classes>
+    </test>
+    <test name="API (RestAssured)">
+        <classes>
+            <class name="API.ApiTests"/>
+        </classes>
+    </test>
+</suite>

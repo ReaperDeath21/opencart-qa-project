@@ -1,0 +1,1664 @@
+{
+  "info": {
+    "name": "OpenCart API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order with Newman (shared cookie jar). Storefront folders work on the public demo and local instance; folder 6 needs a local instance with an API user, key and allow-listed IP."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('email')) { pm.collectionVariables.set('email', 'qa' + Date.now() + '@example.com'); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://demo.opencart.com/"
+    },
+    {
+      "key": "sep",
+      "value": "."
+    },
+    {
+      "key": "product_id",
+      "value": "40"
+    },
+    {
+      "key": "api_user",
+      "value": "Default"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Guest / negative account checks",
+      "item": [
+        {
+          "name": "API-10 Edit account without session",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-10 Edit account without session\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(String(_.get(pm.response.json(), 'redirect'))).to.include('account/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/edit{{sep}}save&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-11 Change password without session",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-11 Change password without session\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(String(_.get(pm.response.json(), 'redirect'))).to.include('account/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/password{{sep}}save&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "confirm",
+                  "value": "Passw0rd!"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-29 Wishlist add as guest prompts login",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-29 Wishlist add as guest prompts login\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "  pm.expect(String(pm.response.json().success)).to.include('account/login');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/wishlist{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-06 Register invalid email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-06 Register invalid email\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.email')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "user@"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-07 Register password below minimum (3 chars)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-07 Register password below minimum (3 chars)\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.password')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "abc"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-08 Register password above maximum (41 chars)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-08 Register password above maximum (41 chars)\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.password')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-09 Register without privacy agreement",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-09 Register without privacy agreement\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.warning')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "agree",
+                  "value": "0"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-03 Login with empty credentials",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-03 Login with empty credentials\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.warning')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'redirect')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/login{{sep}}login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": ""
+                },
+                {
+                  "key": "password",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Register and logged-in account",
+      "item": [
+        {
+          "name": "API-04 Register valid customer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-04 Register valid customer\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(String(_.get(pm.response.json(), 'redirect'))).to.include('account/success');",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-12 Change password with mismatched confirm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-12 Change password with mismatched confirm\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.confirm')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/password{{sep}}save&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "NewPassw0rd!"
+                },
+                {
+                  "key": "confirm",
+                  "value": "Different1!"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-28 Wishlist add as logged-in customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-28 Wishlist add as logged-in customer\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/wishlist{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-30 Wishlist remove",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-30 Wishlist remove\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/wishlist{{sep}}remove&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 Login",
+      "item": [
+        {
+          "name": "API-05 Register duplicate email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-05 Register duplicate email\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.warning')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/register{{sep}}register&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                },
+                {
+                  "key": "agree",
+                  "value": "1"
+                },
+                {
+                  "key": "newsletter",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-02 Login with wrong password",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-02 Login with wrong password\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.warning')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'redirect')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/login{{sep}}login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "WrongPass1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-01 Login with valid credentials",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-01 Login with valid credentials\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(String(_.get(pm.response.json(), 'redirect'))).to.include('account/account');",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=account/login{{sep}}login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd!"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Cart (storefront)",
+      "item": [
+        {
+          "name": "API-14 Add non-existent product",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-14 Add non-existent product\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.warning')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "999999"
+                },
+                {
+                  "key": "quantity",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-15 Add product without its required option",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-15 Add product without its required option\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(Object.keys(pm.response.json().error || {}).some(k => k.indexOf('option_') === 0)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "42"
+                },
+                {
+                  "key": "quantity",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-16 Add with zero / negative / non-numeric quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-16 Add with zero / negative / non-numeric quantity\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500); // document the actual behaviour",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-13 Add valid product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-13 Add valid product\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-17 Cart list shows the added product and exposes its key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-17 Cart list shows the added product and exposes its key\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include(\"name=\\\"key\\\"\");",
+                  "});",
+                  "const m = pm.response.text().match(/name=\"key\" value=\"(\\d+)\"/); if (m) { pm.collectionVariables.set('cart_key', m[1]); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}list&language=en-gb"
+          }
+        },
+        {
+          "name": "API-18 Edit cart line quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-18 Edit cart line quantity\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}edit&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "key",
+                  "value": "{{cart_key}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-20 Remove with invalid key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-20 Remove with invalid key\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}remove&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "key",
+                  "value": "999999"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-19 Remove cart line",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-19 Remove cart line\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=checkout/cart{{sep}}remove&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "key",
+                  "value": "{{cart_key}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 Catalog (storefront GET)",
+      "item": [
+        {
+          "name": "API-21 Product page for a valid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-21 Product page for a valid id\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include(\"id=\\\"button-cart\\\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/product&product_id={{product_id}}&language=en-gb"
+          }
+        },
+        {
+          "name": "API-22 Product page for an invalid id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-22 Product page for an invalid id\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500); // record 200 vs 404",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.not.include(\"fatal error\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/product&product_id=999999&language=en-gb"
+          }
+        },
+        {
+          "name": "API-23 Search with a valid keyword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-23 Search with a valid keyword\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include(\"MacBook\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/search&search=MacBook&language=en-gb"
+          }
+        },
+        {
+          "name": "API-24 Search with no matching product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-24 Search with no matching product\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.not.include(\"macbook\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/search&search=zzxynotaproduct&language=en-gb"
+          }
+        },
+        {
+          "name": "API-25 Search with an injection-style string",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-25 Search with an injection-style string\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.not.include(\"sql syntax\");",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.not.include(\"mysqli\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/search&search=%27%20OR%20%271%27%3D%271&language=en-gb"
+          }
+        },
+        {
+          "name": "API-26 Category listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-26 Category listing\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.text()).to.include(\"Laptops\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/category&path=18&language=en-gb"
+          }
+        },
+        {
+          "name": "API-27 Sort and limit parameters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-27 Sort and limit parameters\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect((pm.response.text().match(/class=\"product-thumb/g) || []).length).to.be.at.most(25);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=product/category&path=18&sort=p.price&order=ASC&limit=25&language=en-gb"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 System API (local instance only)",
+      "item": [
+        {
+          "name": "API-33 System API login without username/key",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-33 System API login without username/key\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'api_token')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/account/login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": ""
+                },
+                {
+                  "key": "key",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-32 System API login with wrong key",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-32 System API login with wrong key\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'api_token')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/account/login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{api_user}}"
+                },
+                {
+                  "key": "key",
+                  "value": "wrong-key"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-35 Protected API route without API session",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }",
+                  "const jar = pm.cookies.jar(); jar.clear(pm.request.url, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-35 Protected API route without API session\", function () {",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/sale/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-31 System API login with valid key",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-31 System API login with valid key\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "  pm.expect(_.get(pm.response.json(), 'api_token')).to.exist;",
+                  "});",
+                  "pm.cookies.jar().set(pm.request.url, 'OCSESSID', pm.response.json().api_token, function () {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/account/login&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{api_user}}"
+                },
+                {
+                  "key": "key",
+                  "value": "{{api_key}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-36 System API add to cart",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-36 System API add to cart\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/sale/cart{{sep}}add&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "product_id",
+                  "value": "{{product_id}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-38 System API set customer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-38 System API set customer\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'success')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/sale/customer&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_id",
+                  "value": "0"
+                },
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-39 System API set customer with invalid email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-39 System API set customer with invalid email\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(_.get(pm.response.json(), 'error.email')).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/sale/customer&language=en-gb",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "customer_id",
+                  "value": "0"
+                },
+                {
+                  "key": "customer_group_id",
+                  "value": "1"
+                },
+                {
+                  "key": "firstname",
+                  "value": "Ahmed"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Test"
+                },
+                {
+                  "key": "email",
+                  "value": "user@"
+                },
+                {
+                  "key": "telephone",
+                  "value": "0123456789"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-40 System API load unknown order",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('api_key')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"API-40 System API load unknown order\", function () {",
+                  "  pm.expect(pm.response.code).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}index.php?route=api/sale/order{{sep}}load&order_id=999999&language=en-gb"
+          }
+        }
+      ]
+    }
+  ]
+}

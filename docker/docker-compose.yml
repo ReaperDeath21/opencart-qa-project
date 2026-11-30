@@ -1,0 +1,54 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: bitnami/mysql:8.0
+    container_name: opencart-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: bitnami_opencart
+      MYSQL_USER: oc_user
+      MYSQL_PASSWORD: oc_pass123
+    volumes:
+      - opencart_mysql_data:/bitnami/mysql/data
+    ports:
+      - "3306:3306"   # exposed so a local MySQL client (Workbench/DBeaver) can connect directly
+    networks:
+      - opencart-net
+
+  opencart:
+    # Pin this to the exact version you confirm on demo.opencart.com/admin (Step 1).
+    # Example shown: 4.0.2.3 — check Bitnami's tag list and adjust if that exact patch isn't published.
+    image: bitnami/opencart:4.0.2.3
+    container_name: opencart-app
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    environment:
+      OPENCART_DATABASE_HOST: mysql
+      OPENCART_DATABASE_PORT_NUMBER: 3306
+      OPENCART_DATABASE_USER: oc_user
+      OPENCART_DATABASE_PASSWORD: oc_pass123
+      OPENCART_DATABASE_NAME: bitnami_opencart
+      OPENCART_USERNAME: admin
+      OPENCART_PASSWORD: AdminPass123!
+      OPENCART_EMAIL: admin@example.com
+      OPENCART_HOST: localhost
+    volumes:
+      - opencart_app_data:/bitnami/opencart
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    networks:
+      - opencart-net
+
+networks:
+  opencart-net:
+    driver: bridge
+
+volumes:
+  opencart_mysql_data:
+    driver: local
+  opencart_app_data:
+    driver: local
